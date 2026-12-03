@@ -28,11 +28,13 @@ irm https://raw.githubusercontent.com/fengminjie/mpv-liquid-glass/main/installer
 
 脚本会自动识别当前目录的 `portable_config`（便携版）或默认装入 `%APPDATA%\mpv`，自动校验 SHA-256，首次安装自动配置推荐预设，已有 `mpv.conf` 时保留用户配置，并自动备份支持一键回滚。
 
-### macOS 与 Linux（一行安装）
+### macOS 与 Linux（一行安装与升级）
 
 ```bash
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/fengminjie/mpv-liquid-glass/main/installers/unix.sh)"
 ```
+
+无需提前装好 `mpv`：脚本会自动检测本机是否已安装 `mpv`，未检测到时会自动提示一键安装（macOS 通过 **Homebrew** 自动安装 `mpv`，甚至在未装 Homebrew 时也可一步自动装完；Linux 自动调用 `apt`/`dnf`/`pacman`/`zypper`），同时校验 SHA-256 并保留已有配置。
 
 ### 最小必需 `mpv.conf`（保留已有配置时）
 

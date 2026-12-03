@@ -46,9 +46,9 @@ The default target is `%APPDATA%\mpv`. Backups are stored under `%LOCALAPPDATA%\
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/fengminjie/mpv-liquid-glass/main/installers/unix.sh)"
 ```
 
-Requires `mpv` with `vo=gpu-next` (macOS: `brew install mpv`). The script automatically detects `~/.config/mpv` (Homebrew / Linux), `~/Library/Application Support/mpv` (macOS `.app` bundle), Flatpak, or `./portable_config`, verifies SHA-256, installs the core UI + companion plugins + `stats.conf`, and writes default `mpv.conf` / `input.conf` on fresh setups while preserving existing user configs. Native system file/folder/clipboard dialogs are supported on both **Windows** (WinForms) and **macOS** (`osascript` / `pbpaste`).
+No need to pre-install `mpv`: if `mpv` is missing, the script offers to install it automatically via **Homebrew** on macOS (including installing Homebrew itself if absent) or `apt`/`dnf`/`pacman`/`zypper` on Linux. It automatically detects `~/.config/mpv` (Homebrew / Linux), `~/Library/Application Support/mpv` (macOS `.app` bundle), Flatpak, or `./portable_config`, verifies SHA-256, installs the core UI + companion plugins + `stats.conf`, and writes default `mpv.conf` / `input.conf` on fresh setups while preserving existing user configs. Native system file/folder/clipboard dialogs are supported on both **Windows** (WinForms) and **macOS** (`osascript` / `pbpaste`).
 
-需要先安装支持 `vo=gpu-next` 的 `mpv`（macOS 可通过 `brew install mpv` 安装）。脚本会自动识别 `~/.config/mpv`、`~/Library/Application Support/mpv`、Flatpak 或便携目录，校验 SHA-256，保留用户已有配置，并已同时支持 **Windows** 与 **macOS** 原生系统文件/文件夹/剪贴板弹窗。
+无需提前手动安装 `mpv`：若本机未检测到 `mpv`，脚本会自动提示一键安装（macOS 通过 **Homebrew** 安装 `mpv`，未装 Homebrew 时也会询问是否一并自动装完；Linux 自动调用系统包管理器）。随后自动识别 `~/.config/mpv`、`~/Library/Application Support/mpv`、Flatpak 或便携目录，校验 SHA-256，保留用户已有配置，并已同时支持 **Windows** 与 **macOS** 原生系统文件/文件夹/剪贴板弹窗。
 
 **Manual ZIP installation · 离线手动安装**：
 

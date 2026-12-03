@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 # One-line macOS / Linux installer and updater for mpv-liquid-glass (uosc-style).
+# Automatically checks for mpv and offers to install it via Homebrew (macOS) or system package manager (Linux).
 # Usage:
 #   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/fengminjie/mpv-liquid-glass/main/installers/unix.sh)"
 set -euo pipefail
 
 REPO="${MPV_LIQUID_GLASS_REPO:-fengminjie/mpv-liquid-glass}"
 TAG="${MPV_LIQUID_GLASS_TAG:-latest}"
+OS_NAME="$(uname -s)"
 
 if [[ "$REPO" == *"<OWNER>"* ]]; then
   echo "Error: Repository placeholder <OWNER>/mpv-liquid-glass is not configured yet." >&2
@@ -20,12 +22,92 @@ for cmd in curl unzip; do
   fi
 done
 
-# Auto-detect mpv config directory (Homebrew ~/.config/mpv, Flatpak, or macOS .app Application Support)
+echo "==> mpv-liquid-glass Unix Installer"
+
+# 1. Check mpv availability and offer automatic installation if missing
+has_mpv() {
+  command -v mpv >/dev/null 2>&1     || [[ -x "/opt/homebrew/bin/mpv" ]]     || [[ -x "/usr/local/bin/mpv" ]]     || [[ -x "/Applications/mpv.app/Contents/MacOS/mpv" ]]     || [[ -x "$HOME/Applications/mpv.app/Contents/MacOS/mpv" ]]
+}
+
+ask_yes_default() {
+  local prompt="$1"
+  if [[ "${MPV_AUTO_INSTALL:-}" == "1" ]]; then
+    return 0
+  fi
+  if [[ -r /dev/tty ]]; then
+    local ans=""
+    printf "%s [Y/n]: " "$prompt" >/dev/tty
+    read -r ans </dev/tty || ans="n"
+    [[ -z "$ans" || "$ans" =~ ^[Yy]$ ]]
+  else
+    return 1
+  fi
+}
+
+find_brew() {
+  if command -v brew >/dev/null 2>&1; then
+    command -v brew
+  elif [[ -x "/opt/homebrew/bin/brew" ]]; then
+    echo "/opt/homebrew/bin/brew"
+  elif [[ -x "/usr/local/bin/brew" ]]; then
+    echo "/usr/local/bin/brew"
+  else
+    return 1
+  fi
+}
+
+if ! has_mpv; then
+  echo "mpv was not detected on this machine."
+  if [[ "$OS_NAME" == "Darwin" ]]; then
+    BREW_BIN=""
+    if BREW_BIN="$(find_brew 2>/dev/null)"; then
+      if ask_yes_default "Install mpv automatically via Homebrew ($BREW_BIN install mpv)?"; then
+        echo "Installing mpv via Homebrew..."
+        "$BREW_BIN" install mpv
+      else
+        echo "Tip: Install mpv later with: brew install mpv"
+      fi
+    else
+      if ask_yes_default "Homebrew is not installed. Install Homebrew and mpv automatically?"; then
+        echo "Installing Homebrew..."
+        /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+        if BREW_BIN="$(find_brew 2>/dev/null)"; then
+          echo "Installing mpv via Homebrew..."
+          "$BREW_BIN" install mpv
+        fi
+      else
+        echo "Tip: Install mpv manually from https://mpv.io/installation/ or via Homebrew (brew install mpv)."
+      fi
+    fi
+  else
+    if command -v apt-get >/dev/null 2>&1; then
+      if ask_yes_default "Install mpv automatically via apt (sudo apt-get install -y mpv)?"; then
+        sudo apt-get update && sudo apt-get install -y mpv
+      fi
+    elif command -v dnf >/dev/null 2>&1; then
+      if ask_yes_default "Install mpv automatically via dnf (sudo dnf install -y mpv)?"; then
+        sudo dnf install -y mpv
+      fi
+    elif command -v pacman >/dev/null 2>&1; then
+      if ask_yes_default "Install mpv automatically via pacman (sudo pacman -S --needed mpv)?"; then
+        sudo pacman -S --needed mpv
+      fi
+    elif command -v zypper >/dev/null 2>&1; then
+      if ask_yes_default "Install mpv automatically via zypper (sudo zypper install -y mpv)?"; then
+        sudo zypper install -y mpv
+      fi
+    else
+      echo "Please install an mpv build with vo=gpu-next support: https://mpv.io/installation/"
+    fi
+  fi
+fi
+
+# 2. Auto-detect mpv config directory (Homebrew ~/.config/mpv, Flatpak, or macOS .app Application Support)
 if [[ -n "${MPV_CONFIG_DIR:-}" ]]; then
   TARGET="$MPV_CONFIG_DIR"
 elif [[ -d "./portable_config" ]]; then
   TARGET="$(pwd)/portable_config"
-elif [[ "$(uname -s)" == "Darwin" && -d "$HOME/Library/Application Support/mpv" && ! -d "${XDG_CONFIG_HOME:-$HOME/.config}/mpv" ]]; then
+elif [[ "$OS_NAME" == "Darwin" && -d "$HOME/Library/Application Support/mpv" && ! -d "${XDG_CONFIG_HOME:-$HOME/.config}/mpv" ]]; then
   TARGET="$HOME/Library/Application Support/mpv"
 elif [[ -d "$HOME/.var/app/io.mpv.Mpv/config/mpv" && ! -d "$HOME/.config/mpv" ]]; then
   TARGET="$HOME/.var/app/io.mpv.Mpv/config/mpv"
@@ -33,7 +115,6 @@ else
   TARGET="${XDG_CONFIG_HOME:-$HOME/.config}/mpv"
 fi
 
-echo "==> mpv-liquid-glass Unix Installer"
 echo "Target mpv config directory: $TARGET"
 
 if [[ "$TAG" == "latest" ]]; then
@@ -114,4 +195,4 @@ if [[ ! -f "$TARGET/input.conf" && -f "$TMP_DIR/pkg/presets/input.conf" ]]; then
 fi
 
 echo ""
-echo "Installed mpv-liquid-glass successfully! Restart mpv to enjoy."
+echo "Installed mpv-liquid-glass successfully! Launch 'mpv' (or restart mpv) to enjoy."

@@ -34,6 +34,8 @@ Automatically detects `portable_config` in the current folder (otherwise install
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/fengminjie/mpv-liquid-glass/main/installers/unix.sh)"
 ```
 
+Automatically checks if `mpv` is installed — if missing, offers to install it in one step via **Homebrew** on macOS (including installing Homebrew itself if needed) or `apt`/`dnf`/`pacman`/`zypper` on Linux, verifies SHA-256, and writes platform-specific presets on fresh setups while preserving existing configs.
+
 ### Minimal `mpv.conf` (if keeping your own config)
 
 ```ini
