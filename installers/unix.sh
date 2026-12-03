@@ -20,11 +20,13 @@ for cmd in curl unzip; do
   fi
 done
 
-# Auto-detect mpv config directory (uosc convention)
+# Auto-detect mpv config directory (Homebrew ~/.config/mpv, Flatpak, or macOS .app Application Support)
 if [[ -n "${MPV_CONFIG_DIR:-}" ]]; then
   TARGET="$MPV_CONFIG_DIR"
 elif [[ -d "./portable_config" ]]; then
   TARGET="$(pwd)/portable_config"
+elif [[ "$(uname -s)" == "Darwin" && -d "$HOME/Library/Application Support/mpv" && ! -d "${XDG_CONFIG_HOME:-$HOME/.config}/mpv" ]]; then
+  TARGET="$HOME/Library/Application Support/mpv"
 elif [[ -d "$HOME/.var/app/io.mpv.Mpv/config/mpv" && ! -d "$HOME/.config/mpv" ]]; then
   TARGET="$HOME/.var/app/io.mpv.Mpv/config/mpv"
 else
@@ -41,7 +43,8 @@ else
 fi
 
 RELEASE_JSON="$(curl -fsSL -H 'User-Agent: mpv-liquid-glass-installer' "$API_URL")"
-ZIP_URL="$(printf '%s\n' "$RELEASE_JSON" | grep -Eo 'https://[^"]+mpv-liquid-glass-[^"]+-install\.zip' | head -n 1)"
+ZIP_URL="$(printf '%s
+' "$RELEASE_JSON" | grep -Eo 'https://[^"]+mpv-liquid-glass-[^"]+-install\.zip' | head -n 1)"
 if [[ -z "$ZIP_URL" ]]; then
   echo "Error: Could not find installer ZIP asset in release." >&2
   exit 1
@@ -74,7 +77,7 @@ fi
 unzip -q "$ZIP_PATH" -d "$TMP_DIR/pkg"
 mkdir -p "$TARGET/scripts" "$TARGET/script-opts" "$TARGET/assets" "$TARGET/fonts"
 
-# Copy core runtime (preserve existing user liquid_glass.conf if present)
+# Copy core runtime (preserve existing user configs if present)
 cp -R "$TMP_DIR/pkg/src/scripts/." "$TARGET/scripts/"
 cp -R "$TMP_DIR/pkg/src/assets/." "$TARGET/assets/"
 cp -R "$TMP_DIR/pkg/src/fonts/." "$TARGET/fonts/"
@@ -83,6 +86,9 @@ if [[ ! -f "$TARGET/script-opts/liquid_glass.conf" ]]; then
   cp "$TMP_DIR/pkg/src/script-opts/liquid_glass.conf" "$TARGET/script-opts/"
 else
   echo "Preserved existing $TARGET/script-opts/liquid_glass.conf"
+fi
+if [[ -f "$TMP_DIR/pkg/src/script-opts/stats.conf" && ! -f "$TARGET/script-opts/stats.conf" ]]; then
+  cp "$TMP_DIR/pkg/src/script-opts/stats.conf" "$TARGET/script-opts/"
 fi
 
 # Copy companion plugins
@@ -100,6 +106,11 @@ else
   echo "Existing mpv.conf was preserved. Make sure it includes:"
   echo "  osc=no"
   echo "  vo=gpu-next"
+fi
+
+if [[ ! -f "$TARGET/input.conf" && -f "$TMP_DIR/pkg/presets/input.conf" ]]; then
+  cp "$TMP_DIR/pkg/presets/input.conf" "$TARGET/input.conf"
+  echo "Installed default input.conf preset."
 fi
 
 echo ""

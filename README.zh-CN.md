@@ -1,4 +1,4 @@
-# mpv-liquid-glass 0.1.0
+# mpv-liquid-glass 0.1.1
 
 [English](README.md) · [在线 WebGL2 交互预览](https://fengminjie.github.io/mpv-liquid-glass/) · [完整安装指南](INSTALL.md)
 
@@ -68,7 +68,7 @@ title-bar=no
 
 ## 源码与开发
 
-`v0.1.0` 标签和 `mpv-liquid-glass-v0.1.0-source.zip` 包含完整工程。`src/` 是前端源码，`extras/` 是五个伴随插件，`presets/` 与 `installers/` 提供配置和安装入口，`docs/` 包含文档与 WebGL2 交互页，`tests/` 收录 mpv 实机回归场景，`tools/` 提供检查与打包命令，`.github/` 包含 CI 与自动发版流水线。
+`v0.1.1` 标签和 `mpv-liquid-glass-v0.1.1-source.zip` 包含完整工程。`src/` 是前端源码，`extras/` 是五个伴随插件，`presets/` 与 `installers/` 提供配置和安装入口，`docs/` 包含文档与 WebGL2 交互页，`tests/` 收录 mpv 实机回归场景，`tools/` 提供检查与打包命令，`.github/` 包含 CI 与自动发版流水线。
 
 在仓库根目录使用 Python 3.11 运行以下命令，安装包及其 SHA-256 校验文件会生成在 `dist/`。
 

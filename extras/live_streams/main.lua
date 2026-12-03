@@ -92,12 +92,19 @@ local function find_streamlink()
     if opts.streamlink_path and opts.streamlink_path ~= "" and opts.streamlink_path ~= "auto" then
         return mp.command_native({ "expand-path", opts.streamlink_path }) or opts.streamlink_path
     end
-    local local_portable = mp.command_native({ "expand-path", "~~/streamlink/bin/streamlink.exe" })
+    local is_win = (mp.get_property("platform") == "windows") or (package.config:sub(1, 1) == "\\")
+    local exe = is_win and "streamlink.exe" or "streamlink"
+    local local_portable = mp.command_native({ "expand-path", "~~/streamlink/bin/" .. exe })
     if local_portable and utils.file_info(local_portable) then return local_portable end
     local home = os.getenv("USERPROFILE") or os.getenv("HOME")
     if home then
-        local uv_bin = utils.join_path(home, ".local/bin/streamlink.exe")
+        local uv_bin = utils.join_path(home, ".local/bin/" .. exe)
         if utils.file_info(uv_bin) then return uv_bin end
+    end
+    if not is_win then
+        for _, p in ipairs({ "/opt/homebrew/bin/streamlink", "/usr/local/bin/streamlink", "/usr/bin/streamlink" }) do
+            if utils.file_info(p) then return p end
+        end
     end
     return "streamlink"
 end

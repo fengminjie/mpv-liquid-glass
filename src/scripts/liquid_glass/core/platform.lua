@@ -52,9 +52,10 @@ end
 function platform.standard_locations()
     local home = platform.home_dir()
     if home == "" then return {} end
+    local videos_dir = platform.is_macos() and "Movies" or "Videos"
     return {
         { key = "loc_downloads", path = utils.join_path(home, "Downloads"), icon = "menu_folder" },
-        { key = "loc_videos",    path = utils.join_path(home, "Videos"),    icon = "menu_folder" },
+        { key = "loc_videos",    path = utils.join_path(home, videos_dir),  icon = "menu_folder" },
         { key = "loc_desktop",   path = utils.join_path(home, "Desktop"),   icon = "menu_folder" },
         { key = "loc_music",     path = utils.join_path(home, "Music"),     icon = "audio" },
     }
@@ -99,9 +100,10 @@ function platform.default_browse_dir(ctx, current_dir)
     end
     local home = platform.home_dir()
     local fallback_root = platform.is_windows() and "C:\\" or "/"
+    local videos_dir = platform.is_macos() and "Movies" or "Videos"
     local candidates = {
         home ~= "" and utils.join_path(home, "Downloads") or nil,
-        home ~= "" and utils.join_path(home, "Videos") or nil,
+        home ~= "" and utils.join_path(home, videos_dir) or nil,
         home ~= "" and home or nil,
         mp.get_property("working-directory", fallback_root),
         fallback_root,

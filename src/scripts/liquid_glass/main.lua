@@ -23,7 +23,7 @@ end
 
 -- Build shared runtime context (strict Layer 0 -> 1 -> 2 -> 3 -> 4 initialization)
 local ctx = {
-    version = "0.1.0",
+    version = "0.1.1",
     script_dir = script_dir,
     script_name = mp.get_script_name(),
     platform_name = mp.get_property("platform"),

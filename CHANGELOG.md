@@ -2,6 +2,15 @@
 
 All notable changes to **mpv-liquid-glass** are documented in this file.
 
+## [0.1.1] - 2026-12-04
+
+Cross-platform macOS compatibility & polish release (Beta on macOS).
+
+### Fixed & Improved
+- **macOS Window Controls & Titlebar (`window_controls.lua`, `presets/mpv.conf`)**: Scoped Windows-only `title-bar=no` and `window-corners=round` to `[win]`; configured `[macos]` with `macos-title-bar-style=hidden`, `macos-title-bar-appearance=vibrantDark`, `osd-margin-y=42` (clear of native top-left traffic lights), and `gpu-api=auto`. Automatically hides duplicate Windows-style minimize/maximize/close buttons on macOS when native traffic lights are active while keeping the top-right language/pin pill.
+- **macOS Native Dialogs & Paths (`extras/native_dialogs/`, `core/platform.lua`, `extras/live_streams/`)**: Implemented native macOS `osascript` file/folder/subtitle/audio pickers and `clipboard/text` + `pbpaste` clipboard opener; mapped macOS standard media directory to `~/Movies`; added macOS/Linux `streamlink` path discovery (including `/opt/homebrew/bin/streamlink`).
+- **Unix Installer & Shortcuts (`installers/unix.sh`, `.gitattributes`, `presets/input.conf`, `stats.conf`)**: Converted `unix.sh` to strict LF (`*.sh text eol=lf`), added `~/Library/Application Support/mpv` detection plus `stats.conf` & `input.conf` installation, added macOS `Meta+` (`Cmd+`) shortcut bindings, and removed hardcoded font name from `stats.conf` so macOS uses native `PingFang SC`.
+
 ## [0.1.0] - 2026-12-03
 
 Initial public open-source release of **mpv-liquid-glass**.

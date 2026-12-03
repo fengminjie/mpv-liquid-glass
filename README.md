@@ -1,4 +1,4 @@
-# mpv-liquid-glass 0.1.0
+# mpv-liquid-glass 0.1.1
 
 [简体中文](README.zh-CN.md) · [Interactive WebGL2 Demo](https://fengminjie.github.io/mpv-liquid-glass/) · [Installation Guide](INSTALL.md)
 
@@ -85,7 +85,7 @@ For offline ZIP installation, selective companion plugins, or one-command rollba
 
 ## Development
 
-The `v0.1.0` tag and `mpv-liquid-glass-v0.1.0-source.zip` contain the complete project. From the repository root with Python 3.11, run:
+The `v0.1.1` tag and `mpv-liquid-glass-v0.1.1-source.zip` contain the complete project. From the repository root with Python 3.11, run:
 
 ```sh
 python tools/verify_repo.py

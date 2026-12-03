@@ -229,7 +229,109 @@ local function stub_adapter(name)
     })
 end
 
-adapters.darwin = stub_adapter("macOS")
+local function invoke_cmd_async(args, on_stdout)
+    local was_ontop = mp.get_property_native("ontop")
+    if was_ontop then mp.set_property_native("ontop", false) end
+
+    mp.command_native_async({
+        name = "subprocess",
+        playback_only = false,
+        capture_stdout = true,
+        capture_stderr = true,
+        args = args,
+    }, function(success, res, err)
+        if was_ontop then mp.set_property_native("ontop", true) end
+        if not success then
+            msg.error("native_dialogs subprocess failed: " .. tostring(err))
+            return
+        end
+        if res and res.status == 0 and res.stdout and res.stdout ~= "" then
+            on_stdout(res.stdout)
+        end
+    end)
+end
+
+local function load_picked_lines(stdout)
+    local files = {}
+    for line in stdout:gmatch("[^\r\n]+") do
+        if line ~= "" then files[#files + 1] = line end
+    end
+    if #files == 0 then return end
+    mp.commandv("loadfile", files[1], "replace")
+    for i = 2, #files do
+        mp.commandv("loadfile", files[i], "append")
+    end
+    mp.set_property_bool("pause", false)
+end
+
+adapters.darwin = {
+    open = function()
+        local script = [[
+set picked to choose file with prompt "Open Media Files" with multiple selections allowed
+set out to ""
+repeat with f in picked
+    set out to out & (POSIX path of f) & linefeed
+end repeat
+return out
+]]
+        invoke_cmd_async({ "osascript", "-e", script }, load_picked_lines)
+    end,
+
+    open_folder = function()
+        local script = 'POSIX path of (choose folder with prompt "Open Folder")'
+        invoke_cmd_async({ "osascript", "-e", script }, function(stdout)
+            local folder = stdout:match("[^\r\n]+")
+            if folder and folder ~= "" then
+                mp.commandv("loadfile", folder, "replace")
+                mp.set_property_bool("pause", false)
+            end
+        end)
+    end,
+
+    clipboard = function()
+        local native_clip = mp.get_property("clipboard/text")
+        if native_clip and native_clip ~= "" then
+            local url = native_clip:match("^%s*(.-)%s*$")
+            if url ~= "" then
+                mp.osd_message("Opening clipboard: " .. url, 2.5)
+                mp.commandv("loadfile", url, "replace")
+                mp.set_property_bool("pause", false)
+                return
+            end
+        end
+        invoke_cmd_async({ "pbpaste" }, function(stdout)
+            local url = stdout:match("^%s*(.-)%s*$")
+            if url and url ~= "" then
+                mp.osd_message("Opening clipboard: " .. url, 2.5)
+                mp.commandv("loadfile", url, "replace")
+                mp.set_property_bool("pause", false)
+            else
+                mp.osd_message("Clipboard is empty", 2)
+            end
+        end)
+    end,
+
+    add_subtitle = function()
+        local script = 'POSIX path of (choose file with prompt "Select External Subtitle" of type {"srt", "ass", "ssa", "sub", "vtt", "sup", "idx"})'
+        invoke_cmd_async({ "osascript", "-e", script }, function(stdout)
+            local filename = stdout:match("[^\r\n]+")
+            if filename and filename ~= "" then
+                mp.commandv("sub-add", filename, "select")
+            end
+        end)
+    end,
+
+    add_audio = function()
+        local script = 'POSIX path of (choose file with prompt "Select External Audio" of type {"mp3", "flac", "aac", "ogg", "wav", "m4a", "opus", "mka", "ac3"})'
+        invoke_cmd_async({ "osascript", "-e", script }, function(stdout)
+            local filename = stdout:match("[^\r\n]+")
+            if filename and filename ~= "" then
+                mp.commandv("audio-add", filename, "select")
+            end
+        end)
+    end,
+}
+
 adapters.linux = stub_adapter("Linux")
 
 local active = adapters[platform_name] or adapters.linux

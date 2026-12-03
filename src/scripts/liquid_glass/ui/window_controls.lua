@@ -5,7 +5,11 @@ function win_ctrl.window_controls_enabled(ctx)
     local val = ctx.user_opts.window_top_bar
     local state = ctx.state
     if val == "auto" then
-        return not state.border or not state.title_bar or (state.fullscreen and ctx.platform.name() ~= "darwin")
+        if ctx.platform and ctx.platform.is_macos and ctx.platform.is_macos() then
+            -- Keep top-right utility capsule (language/ontop) in windowed macOS; yield to macOS top bar in fullscreen.
+            return not state.fullscreen
+        end
+        return not state.border or not state.title_bar or state.fullscreen
     else
         return val ~= "no"
     end
@@ -30,9 +34,12 @@ function win_ctrl.glass_window_controls(ctx)
     local bw, bh, pad = 36, 32, 4
     local m = win_ctrl.capsule_bottom(ctx) - (bh + 2 * pad)
     local lo
+    local is_mac_native_bar = ctx.platform and ctx.platform.is_macos and ctx.platform.is_macos()
+        and state.border and state.title_bar
+    local show_win_btns = user_opts.window_controls and not is_mac_native_bar
     local ontop_active = user_opts.ontop_button and win_ctrl.window_controls_enabled(ctx) and user_opts.ontop_in_topbar and state.ontop
     local has_lang = elements["lang_toggle"] ~= nil
-    local right_count = (user_opts.window_controls and 3 or 0) + (ontop_active and 1 or 0)
+    local right_count = (show_win_btns and 3 or 0) + (ontop_active and 1 or 0)
 
     local count = right_count + (has_lang and 1 or 0)
     local div_w = (has_lang and right_count > 0) and 7 or 0
@@ -87,12 +94,16 @@ function win_ctrl.glass_window_controls(ctx)
             x = x + bw
         end
 
-        if user_opts.window_controls then
+        if show_win_btns then
             wc_button("minimize", x, tinted(user_opts.windowcontrols_min_hover))
             wc_button("maximize", x + bw, tinted(user_opts.windowcontrols_max_hover))
             wc_button("close", x + 2 * bw, "{}")
             elements["minimize"].hover_color, elements["maximize"].hover_color = nil, nil
             elements["close"].hover_alpha = 0x38
+        else
+            for _, name in ipairs({ "minimize", "maximize", "close" }) do
+                if elements[name] then elements[name].visible = false end
+            end
         end
     end
 
