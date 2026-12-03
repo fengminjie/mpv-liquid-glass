@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Lua syntax checker (luac)
+        run: sudo apt-get update && sudo apt-get install -y lua5.1
+
+      - name: Verify Lua syntax across src/, extras/, and tests/
+        run: |
+          find src extras tests -name '*.lua' -print0 | xargs -0 -n1 luac5.1 -p
+
+      - name: Run static repository integrity checks
+        run: python3 tools/verify_repo.py
+
+      - name: Build the installer ZIP
+        run: python3 tools/build_release.py
+
+  installer-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install and roll back from the extracted ZIP
+        shell: pwsh
+        run: |
+          python tools/build_release.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $package = Join-Path $env:RUNNER_TEMP 'mpv release'
+          $archive = Get-Item 'dist/*-install.zip'
+          Expand-Archive -LiteralPath $archive.FullName -DestinationPath $package
+          python tools/verify_install.py --package-root $package

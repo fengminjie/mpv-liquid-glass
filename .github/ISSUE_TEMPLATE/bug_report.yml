@@ -1,0 +1,26 @@
+name: Bug Report
+description: Report a rendering, layout, interaction, or installer issue in mpv-liquid-glass
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the issue concisely and what you expected to happen.
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: "e.g. Windows 11 / mpv v0.39.0 / vo=gpu-next / d3d11"
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce & logs
+      description: Include relevant liquid_glass.conf overrides or mpv log snippets.
+    validations:
+      required: false

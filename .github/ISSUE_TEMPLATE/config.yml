@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Architecture & Plugin API Docs
+    url: https://mpv.io/manual/stable/
+    about: Refer to mpv Lua scripting docs alongside docs/PLUGIN_API.md before extending IPC.

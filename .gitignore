@@ -1,0 +1,17 @@
+.artifacts/
+dist/
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+Thumbs.db
+desktop.ini
+*.user
+
+# Local player data when testing portable installations.
+/portable_config/
+/watch_later/
+/recent.json
+/liquid-glass-prefs.json
+/sound-mode.json
+/equalizer-config.json

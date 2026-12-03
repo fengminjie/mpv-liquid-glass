@@ -1,0 +1,7 @@
+# Installation and rollback verify file hashes. Preserve their bytes on checkout.
+* -text
+*.bgra binary
+*.ico binary
+*.png binary
+*.webp binary
+*.ttf binary

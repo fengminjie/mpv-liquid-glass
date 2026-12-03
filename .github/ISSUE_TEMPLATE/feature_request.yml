@@ -1,0 +1,19 @@
+name: Feature Request
+description: Propose an enhancement, new extension hook, theme, or companion plugin
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What problem does this solve, or what capability would you like added?
+    validations:
+      required: true
+  - type: textarea
+    id: api_fit
+    attributes:
+      label: Architecture / API thoughts (optional)
+      description: Can this use Theme Registry, Layout Registry, Menu Registry, Platform Adapter, or Public IPC?
+    validations:
+      required: false
