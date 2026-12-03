@@ -40,7 +40,12 @@ Automatically detects `portable_config` in the current folder (otherwise install
 osc=no
 vo=gpu-next
 border=yes
+# Windows / Linux borderless glass titlebar:
 title-bar=no
+# macOS (instead of title-bar=no, keeps native top-left traffic lights):
+# macos-title-bar-style=hidden
+# macos-title-bar-appearance=vibrantDark
+# osd-margin-y=42
 ```
 
 For offline ZIP installation, selective companion plugins, or one-command rollback (`.\installers\uninstall.ps1`), see the [Installation Guide](INSTALL.md).

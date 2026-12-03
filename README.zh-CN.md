@@ -40,7 +40,12 @@ irm https://raw.githubusercontent.com/fengminjie/mpv-liquid-glass/main/installer
 osc=no
 vo=gpu-next
 border=yes
+# Windows / Linux 无边框玻璃标题栏：
 title-bar=no
+# macOS（替代 title-bar=no，保留原生左上角红黄绿按钮）：
+# macos-title-bar-style=hidden
+# macos-title-bar-appearance=vibrantDark
+# osd-margin-y=42
 ```
 
 如需离线压缩包安装、按需挑选伴随插件或恢复备份（`.\installers\uninstall.ps1`），请查看 [完整安装指南](INSTALL.md)。

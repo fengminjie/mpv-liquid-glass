@@ -40,10 +40,29 @@ The default target is `%APPDATA%\mpv`. Backups are stored under `%LOCALAPPDATA%\
 
 ## macOS and Linux
 
-Copy the **contents** of `src/` into your mpv configuration directory (usually `~/.config/mpv/`). Merge any existing `script-opts` files before copying. Optional plugins go in `scripts/<plugin-name>/`. Enable `osc=no` and `vo=gpu-next` and restart mpv. The native file-dialog companion currently implements Windows dialogs. [Presets](presets/README.md) · [Companion plugins](extras/README.md)
+**Online one-liner (recommended) · 一行在线安装（推荐）**：
 
-将 `src/` 的内容复制到 mpv 配置目录（通常为 `~/.config/mpv/`），已有的脚本配置请先合并。按需把 `extras/` 下的插件目录放入 `scripts/`，启用上述两项配置并重启 mpv。原生系统文件对话框目前支持 Windows。
+```bash
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/fengminjie/mpv-liquid-glass/main/installers/unix.sh)"
+```
+
+Requires `mpv` with `vo=gpu-next` (macOS: `brew install mpv`). The script automatically detects `~/.config/mpv` (Homebrew / Linux), `~/Library/Application Support/mpv` (macOS `.app` bundle), Flatpak, or `./portable_config`, verifies SHA-256, installs the core UI + companion plugins + `stats.conf`, and writes default `mpv.conf` / `input.conf` on fresh setups while preserving existing user configs. Native system file/folder/clipboard dialogs are supported on both **Windows** (WinForms) and **macOS** (`osascript` / `pbpaste`).
+
+需要先安装支持 `vo=gpu-next` 的 `mpv`（macOS 可通过 `brew install mpv` 安装）。脚本会自动识别 `~/.config/mpv`、`~/Library/Application Support/mpv`、Flatpak 或便携目录，校验 SHA-256，保留用户已有配置，并已同时支持 **Windows** 与 **macOS** 原生系统文件/文件夹/剪贴板弹窗。
+
+**Manual ZIP installation · 离线手动安装**：
+
+Copy the **contents** of `src/` into your mpv configuration directory (usually `~/.config/mpv/`). Merge any existing `script-opts` files before copying. Optional plugins go in `scripts/<plugin-name>/`. Enable `osc=no` and `vo=gpu-next` (on macOS also add `macos-title-bar-style=hidden` and `osd-margin-y=42`) and restart mpv. [Presets](presets/README.md) · [Companion plugins](extras/README.md)
+
+## Optional: Official Static Noto Sans SC Font (Windows) · 可选：配置官方静态 Noto Sans SC 字体
+
+By default (`font=auto`), macOS automatically uses native **PingFang SC** and Windows falls back cleanly to **Microsoft YaHei UI**. If you want the exact **Noto Sans SC** UI typography on Windows without affecting video subtitles:
+
+1. Download unmodified official static `NotoSansSC-Regular.otf`, `NotoSansSC-Medium.otf`, and `NotoSansSC-Bold.otf` (plus `LICENSE` / `OFL.txt`) from [`notofonts/noto-cjk` (`Sans/SubsetOTF/SC`)](https://github.com/notofonts/noto-cjk/tree/main/Sans/SubsetOTF/SC) into `<mpv-config>/osd-fonts/`. *(Note: avoid the variable font `NotoSansSC-VF.ttf`, which renders as Thin 100 in Windows `libass`; `font=auto` skips variable fonts automatically.)*
+2. Add `osd-fonts-dir=~~/osd-fonts` to your `mpv.conf` (UI-only; does not alter `sub-font`).
+
+默认 `font=auto` 在 macOS 自动匹配系统原生 **苹方（PingFang SC）**，Windows 自动回退 **微软雅黑 UI**。如希望在 Windows 上体验完整的 **Noto Sans SC**（且完全不影响视频字幕字体）：从官方 [`notofonts/noto-cjk` (`Sans/SubsetOTF/SC`)](https://github.com/notofonts/noto-cjk/tree/main/Sans/SubsetOTF/SC) 下载静态版 `NotoSansSC-{Regular,Medium,Bold}.otf` 放入 `<mpv配置目录>/osd-fonts/`，并在 `mpv.conf` 中添加 `osd-fonts-dir=~~/osd-fonts` 即可（请勿使用可变字体 `NotoSansSC-VF.ttf`，Windows `libass` 不支持其字重轴，程序已自动跳过）。
 
 ## Controls · 使用
 
-During playback, open **More** or **More → Appearance & Settings** to switch between Liquid Glass and Frosted Glass via the segmented toggle. 播放时打开**更多**或**更多 → 外观与偏好**，可通过顶部分段按钮切换液态玻璃与磨砂玻璃。[Controls](docs/CONTROLS.md) · [Options](docs/USER_OPTS.md) · [Third-party notices](THIRD_PARTY.md)
+During playback, open **More** to switch between **Liquid**, **Sheer**, and **Frosted** glass materials via the 3-way segmented control. 播放时打开**更多**菜单，可通过顶部三段开关平滑切换**液态 / 柔雾 / 磨砂**三种玻璃材质。[Controls](docs/CONTROLS.md) · [Options](docs/USER_OPTS.md) · [Third-party notices](THIRD_PARTY.md)
